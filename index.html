@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111217">
+  <meta name="description" content="Choose your favorite Neverness to Everness characters by attribute and download a 1920 × 1080 PNG.">
+  <title>Favorite NTE</title>
+  <link rel="preconnect" href="https://www.kaiden.gg" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#top"><span class="brand-mark">N</span><span>Favorite NTE</span></a>
+      <button class="download-button" id="downloadButton" type="button"><span aria-hidden="true">↓</span> Download PNG</button>
+    </header>
+    <section class="selection-panel" id="top" aria-label="Selected favorites">
+      <div class="selected-slots" id="selectedSlots"></div>
+      <div class="selection-foot"><span id="selectionCount">0 / 6 selected</span><span>1920 × 1080</span></div>
+    </section>
+    <section class="catalog" aria-label="Character selection">
+      <div class="catalog-tools">
+        <div class="filters" id="filters" aria-label="Filter by attribute"></div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search characters" autocomplete="off"></label>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+      <div class="empty-state" id="emptyState" hidden>No characters found</div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="characters.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
