@@ -1,35 +1,49 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111217">
-  <meta name="description" content="Choose your favorite Neverness to Everness characters by attribute and download a 1920 × 1080 PNG.">
-  <title>Favorite NTE</title>
-  <link rel="preconnect" href="https://www.kaiden.gg" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#111216">
+  <meta name="description" content="Choose your favorite NTE character for each attribute and download a 1920 × 1080 PNG.">
+  <title>NTE Favorite Character Maker</title>
+  <link rel="stylesheet" href="style.css?v=20261212-33">
 </head>
 <body>
   <main class="page-shell">
     <header class="topbar">
-      <a class="brand" href="#top"><span class="brand-mark">N</span><span>Favorite NTE</span></a>
-      <button class="download-button" id="downloadButton" type="button"><span aria-hidden="true">↓</span> Download PNG</button>
+      <a class="brand" href="#top"><span class="brand-mark">N</span><span>NTE FAVORITES</span></a>
+      <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" data-language="en" aria-pressed="true">EN</button>
+        <button type="button" data-language="ja" aria-pressed="false">JP</button>
+      </div>
     </header>
-    <section class="selection-panel" id="top" aria-label="Selected favorites">
+    <section class="hero" id="top">
+      <div class="hero-copy"><h1>NTE Favorite Character Maker</h1><div class="mode-tabs" id="modeTabs" role="group" aria-label="Selection mode"><button type="button" class="mode-tab active" data-mode="attribute" aria-pressed="true">Attribute</button><button type="button" class="mode-tab" data-mode="free" aria-pressed="false">Free Pick</button></div></div>
+      <button class="download-button" id="downloadButton" type="button"><span aria-hidden="true">↓</span> Download PNG</button>
+    </section>
+    <section class="selection-panel" aria-label="Selected favorites">
       <div class="selected-slots" id="selectedSlots"></div>
-      <div class="selection-foot"><span id="selectionCount">0 / 6 selected</span><span>1920 × 1080</span></div>
+      <div class="selection-foot"><span id="selectionCount">0 / 6 selected</span><span>PNG · 1920 × 1080</span></div>
+    </section>
+    <section class="framing-panel" id="framingPanel" aria-label="Adjust character framing" hidden>
+      <div class="framing-heading"><span id="framingTitle">Adjust framing</span></div>
+      <div class="sliders">
+        <label class="slider-control"><span><span id="xLabel">Left / right</span> <output id="xValue">0</output></span><input id="xSlider" type="range" min="-100" max="100" value="0"></label>
+        <label class="slider-control"><span><span id="yLabel">Up / down</span> <output id="yValue">0</output></span><input id="ySlider" type="range" min="-100" max="100" value="0"></label>
+        <label class="slider-control"><span><span id="zoomLabel">Zoom</span></span><input id="zoomSlider" type="range" min="1" max="2" value="1.5" step="0.01"></label>
+        <button id="resetFrame" class="reset-frame" type="button">Reset</button>
+      </div>
     </section>
     <section class="catalog" aria-label="Character selection">
-      <div class="catalog-tools">
-        <div class="filters" id="filters" aria-label="Filter by attribute"></div>
-        <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search characters" autocomplete="off"></label>
-      </div>
+      <div class="catalog-tools"><div class="filters" id="filters" aria-label="Filter by attribute"></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search characters" autocomplete="off"></label></div>
       <div class="catalog-grid" id="catalogGrid"></div>
       <div class="empty-state" id="emptyState" hidden>No characters found</div>
     </section>
+    <footer class="footer">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="characters.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261212-32"></script>
 </body>
 </html>
+

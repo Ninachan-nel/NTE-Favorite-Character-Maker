@@ -1,155 +1,55 @@
-(() => {
+﻿(() => {
   const ATTRIBUTES = [
-    { id: 'Anima', color: '#73b790' },
-    { id: 'Chaos', color: '#ec786d' },
-    { id: 'Cosmos', color: '#66b3d0' },
-    { id: 'Incantation', color: '#c8a6e9' },
-    { id: 'Lakshana', color: '#e5b96f' },
-    { id: 'Psyche', color: '#e38cbd' },
-  ].map(a => ({ ...a, icon: `https://www.kaiden.gg/img/nte/elements/${a.id}.webp` }));
-  const STORE_KEY = 'favorite-nte-v1';
-  const selected = Object.fromEntries(ATTRIBUTES.map(a => [a.id, null]));
-  const params = new URLSearchParams(location.hash.slice(1));
-  for (const a of ATTRIBUTES) {
-    const name = params.get(a.id) || readSaved()[a.id];
-    const c = CHARACTERS.find(item => item.name === name && item.element === a.id);
-    if (c) selected[a.id] = c.name;
-  }
-  let activeAttribute = null;
-  let toastTimer;
-  const slots = document.querySelector('#selectedSlots');
-  const grid = document.querySelector('#catalogGrid');
-  const filters = document.querySelector('#filters');
-  const search = document.querySelector('#searchInput');
-  const count = document.querySelector('#selectionCount');
-  const empty = document.querySelector('#emptyState');
-  const toastEl = document.querySelector('#toast');
-  const downloadButton = document.querySelector('#downloadButton');
-  const attrInfo = id => ATTRIBUTES.find(a => a.id === id);
-  const getChar = name => CHARACTERS.find(c => c.name === name);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-  function readSaved() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { return {}; }
-  }
-  function persist() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(selected)); } catch {}
-    const p = new URLSearchParams();
-    for (const a of ATTRIBUTES) if (selected[a.id]) p.set(a.id, selected[a.id]);
-    history.replaceState(null, '', p.size ? `${location.pathname}${location.search}#${p}` : `${location.pathname}${location.search}`);
-  }
-  function update() { renderSlots(); renderGrid(); persist(); }
-  function renderSlots() {
-    slots.innerHTML = ATTRIBUTES.map((a, i) => {
-      const c = getChar(selected[a.id]);
-      return `<article class="selected-slot ${c ? 'has-character' : ''}" style="--attr-color:${a.color}">
-        <button type="button" class="slot-pick" data-slot="${a.id}" aria-label="Choose ${a.id} character">
-          ${c ? `<span class="slot-art"><img src="${esc(c.artwork)}" alt="" loading="lazy"></span><span class="slot-shade"></span><span class="slot-number">0${i + 1}</span><span class="attribute-badge"><img src="${a.icon}" alt=""><span>${a.id}</span></span><span class="slot-name">${esc(c.name)}</span>` : `<span class="slot-empty-art"></span><span class="slot-number">0${i + 1}</span><span class="attribute-badge"><img src="${a.icon}" alt=""><span>${a.id}</span></span><span class="slot-name">EMPTY</span>`}
-        </button>
-      </article>`;
-    }).join('');
-    count.textContent = `${ATTRIBUTES.filter(a => selected[a.id]).length} / 6 selected`;
-  }
-  function renderFilters() {
-    filters.innerHTML = ATTRIBUTES.map(a => `<button type="button" class="filter-chip ${activeAttribute === a.id ? 'active' : ''}" data-filter="${a.id}" style="--attr-color:${a.color}" aria-pressed="${activeAttribute === a.id}"><img src="${a.icon}" alt=""><span>${a.id}</span></button>`).join('') + `<button type="button" class="filter-chip all-chip ${activeAttribute === null ? 'active' : ''}" data-filter="all" aria-pressed="${activeAttribute === null}">All</button>`;
-  }
-  function renderGrid() {
-    const q = search.value.trim().toLocaleLowerCase();
-    const shown = CHARACTERS.filter(c => (!activeAttribute || c.element === activeAttribute) && (!q || c.name.toLocaleLowerCase().includes(q)));
-    grid.innerHTML = shown.map(c => {
-      const a = attrInfo(c.element), chosen = selected[c.element] === c.name;
-      return `<button type="button" class="character-card ${chosen ? 'selected' : ''}" data-character="${esc(c.name)}" style="--attr-color:${a.color}" aria-pressed="${chosen}" title="${esc(c.name)} · ${c.element}"><span class="check">✓</span><img src="${esc(c.portrait)}" alt="" loading="lazy"><span class="char-name">${esc(c.name)}</span><span class="char-element"><img src="${a.icon}" alt="">${c.element}</span></button>`;
-    }).join('');
-    empty.hidden = shown.length > 0;
-  }
-  function toast(message) {
-    toastEl.textContent = message; toastEl.classList.add('show');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
-  }
-  function loadImage(src) {
-    return new Promise((resolve, reject) => {
-      const img = new Image(); img.crossOrigin = 'anonymous';
-      img.onload = () => resolve(img); img.onerror = () => reject(new Error(`Image unavailable: ${src}`)); img.src = src;
-    });
-  }
-  function roundedRect(ctx, x, y, w, h, r) {
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
-  }
-  function drawCover(ctx, img, x, y, w, h) {
-    const scale = Math.max(w / img.width, h / img.height);
-    const sw = w / scale, sh = h / scale;
-    const sx = (img.width - sw) / 2, sy = (img.height - sh) * .36;
-    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-  }
-  async function downloadPng() {
-    downloadButton.disabled = true; downloadButton.classList.add('busy');
-    const label = downloadButton.innerHTML; downloadButton.textContent = 'Preparing…';
-    try {
-      await Promise.all(document.fonts ? [document.fonts.ready] : []);
-      const loaded = await Promise.all(ATTRIBUTES.map(async a => {
-        const c = getChar(selected[a.id]);
-        const [icon, art] = await Promise.all([loadImage(a.icon), c ? loadImage(c.artwork).catch(() => loadImage(c.portrait)) : Promise.resolve(null)]);
-        return { a, c, icon, art };
-      }));
-      const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080;
-      const ctx = canvas.getContext('2d', { alpha: false });
-      ctx.fillStyle = '#121317'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      const margin = 20, gap = 12, y = 20, h = 1040, w = (canvas.width - margin * 2 - gap * 5) / 6;
-      for (let i = 0; i < loaded.length; i++) {
-        const { a, c, icon, art } = loaded[i], x = margin + i * (w + gap);
-        ctx.save(); roundedRect(ctx, x, y, w, h, 29); ctx.clip();
-        ctx.fillStyle = '#20212a'; ctx.fillRect(x, y, w, h);
-        if (art) drawCover(ctx, art, x, y, w, h);
-        else {
-          const bg = ctx.createLinearGradient(x, y, x + w, y + h); bg.addColorStop(0, `${a.color}66`); bg.addColorStop(.52, '#36303e'); bg.addColorStop(1, '#18191f');
-          ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
-          ctx.save(); ctx.strokeStyle = '#ffffff16'; ctx.lineWidth = 1;
-          for (let k = -h; k < w + h; k += 30) { ctx.beginPath(); ctx.moveTo(x + k, y); ctx.lineTo(x + k + h, y + h); ctx.stroke(); }
-          ctx.restore();
-        }
-        const overlay = ctx.createLinearGradient(0, y + 155, 0, y + h);
-        overlay.addColorStop(0, '#11131c1a'); overlay.addColorStop(.58, '#10111708'); overlay.addColorStop(1, '#111217ed');
-        ctx.fillStyle = overlay; ctx.fillRect(x, y, w, h);
-        const cx = x + w / 2, iconY = y + 146, radius = 58;
-        ctx.beginPath(); ctx.arc(cx, iconY, radius + 3, 0, Math.PI * 2); ctx.fillStyle = a.color; ctx.fill();
-        ctx.beginPath(); ctx.arc(cx, iconY, radius, 0, Math.PI * 2); ctx.fillStyle = '#12131b'; ctx.fill();
-        ctx.drawImage(icon, cx - 43, iconY - 43, 86, 86);
-        ctx.font = '600 25px Manrope, Arial, sans-serif'; const attrW = ctx.measureText(a.id).width + 28;
-        roundedRect(ctx, cx - attrW / 2, iconY + 76, attrW, 39, 8); ctx.fillStyle = '#171821c9'; ctx.fill();
-        ctx.fillStyle = '#f5f4f6'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(a.id, cx, iconY + 96);
-        ctx.font = '700 28px Manrope, Arial, sans-serif'; ctx.fillStyle = '#fff'; ctx.textBaseline = 'alphabetic';
-        ctx.shadowColor = '#000'; ctx.shadowBlur = 12; ctx.fillText(c ? c.name : 'EMPTY', cx, y + h - 28); ctx.shadowBlur = 0;
-        ctx.restore();
-      }
-      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-      if (!blob) throw new Error('PNG could not be created');
-      const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = 'favorite-nte-1920x1080.png'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast('PNG downloaded');
-    } catch (err) {
-      console.error(err); toast('Could not create PNG. Please try again.');
-    } finally {
-      downloadButton.disabled = false; downloadButton.classList.remove('busy'); downloadButton.innerHTML = label;
-    }
-  }
-  filters.addEventListener('click', e => {
-    const button = e.target.closest('[data-filter]'); if (!button) return;
-    activeAttribute = button.dataset.filter === 'all' ? null : button.dataset.filter;
-    renderFilters(); renderGrid();
-  });
-  grid.addEventListener('click', e => {
-    const button = e.target.closest('[data-character]'); if (!button) return;
-    const c = getChar(button.dataset.character);
-    selected[c.element] = selected[c.element] === c.name ? null : c.name;
-    update();
-  });
-  slots.addEventListener('click', e => {
-    const button = e.target.closest('[data-slot]'); if (!button) return;
-    activeAttribute = button.dataset.slot; search.value = ''; renderFilters(); renderGrid();
-    document.querySelector('.catalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  search.addEventListener('input', renderGrid);
-  downloadButton.addEventListener('click', downloadPng);
-  renderSlots(); renderFilters(); renderGrid();
+    { id: 'Cosmos', color: '#c9d9e8' }, { id: 'Anima', color: '#55d99e' },
+    { id: 'Incantation', color: '#ff4d68' }, { id: 'Chaos', color: '#9d7aff' },
+    { id: 'Psyche', color: '#43b8ed' }, { id: 'Lakshana', color: '#ffd166' },
+  ].map(a => ({ ...a, icon: `assets/attributes/attribute-${a.id.toLowerCase()}.webp` }));
+  const TEXT = {
+    en: { title:'NTE Favorite Character Maker', description:'Choose your favorite NTE character for each attribute and download a 1920 × 1080 PNG.', download:'Download PNG', selected:'Selected favorites', filter:'Filter by attribute', framing:'Adjust framing', character:'Character', left:'Left / right', up:'Up / down', zoom:'Zoom', reset:'Reset', catalog:'Character selection', search:'Search characters', none:'No characters found', unofficial:'Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.', downloaded:'PNG downloaded', preparing:'Preparing…', failed:'Could not create PNG. Please try again.', modeAttribute:'Attribute', modeFree:'Free Pick', removeCharacter:'Remove character from this slot', chooseCharacter:'Choose a character', adjustCharacter:'Adjust character framing', fullSelection:'All 6 slots are full. Remove one first.', count:n=>`${n} / 6 selected`, attrs:{Cosmos:'Cosmos',Anima:'Anima',Incantation:'Incantation',Chaos:'Chaos',Psyche:'Psyche',Lakshana:'Lakshana'}, names:{'Adler':'Adler','Akane Rin':'Akane Rin','Aurelia':'Aurelia','Baicang':'Baicang','Blackbird':'Blackbird','Chaos':'Chaos','Chiz':'Chiz','Daffodill':'Daffodill','Edgar':'Edgar','Eri':'Eri','Elyms':'Elyms','Exe':'Exe','Fadia':'Fadia','Haniel':'Haniel','Hathor':'Hathor','Hotori':'Hotori','Iroi':'Iroi','Jiuyuan':'Jiuyuan','Lacrimosa':'Lacrimosa','Linko':'Linko','Mint':'Mint','Nisha':'Nisha','Nanally':'Nanally','Sakiri':'Sakiri','Shinku':'Shinku','Skia':'Skia','Zankou':'Zankou','Zero':'Zero'} },
+    ja: { title:'NTE Favorite Character Maker', description:'属性ごとにNTEのお気に入りキャラクターを選び、1920×1080のPNGをダウンロードできます。', download:'PNGをダウンロード', selected:'お気に入り', filter:'属性で絞り込む', framing:'表示位置を調整', character:'キャラクター', left:'左右', up:'上下', zoom:'ズーム', reset:'リセット', catalog:'キャラクター選択', search:'キャラクターを検索', none:'キャラクターが見つかりません', unofficial:'非公式のファン制作プロジェクトです。Perfect World GamesおよびHotta Studioとは関係ありません。', downloaded:'PNGをダウンロードしました', preparing:'準備中…', failed:'PNGを作成できませんでした。', localFileError:'ローカルファイルから開いているため、ブラウザーがPNG保存を制限しています。localhostで開いてください。', modeAttribute:'属性', modeFree:'フリー選択', removeCharacter:'この枠からキャラクターを削除', chooseCharacter:'キャラクターを選択', adjustCharacter:'表示位置を調整', fullSelection:'6人すべて選択済みです。先に×で削除してください。', count:n=>`選択中 ${n} / 6`, attrs:{Cosmos:'光',Anima:'霊',Incantation:'呪',Chaos:'闇',Psyche:'魂',Lakshana:'相'}, names:{'Adler':'アドレー','Akane Rin':'明音凛','Aurelia':'海月','Baicang':'白蔵','Blackbird':'クロバネ','Chaos':'カオス','Chiz':'ちぃちゃん','Daffodill':'ダフォディール','Edgar':'エドガー','Eri':'エリ','Elyms':'イェルム','Exe':'エックス','Fadia':'ファルディーヤ','Haniel':'ハニア','Hathor':'ハソール','Hotori':'ほとり（潯）','Iroi':'イロヒ','Jiuyuan':'九原','Lacrimosa':'レクイエム','Linko':'リンコ','Mint':'ミント','Nisha':'ニーシャ','Nanally':'ナナリ','Sakiri':'早霧','Shinku':'真紅','Skia':'翳','Zankou':'残虹','Zero':'零'} }
+  };
+  const STORE_KEY='favorite-nte-v1', FRAME_KEY='favorite-nte-framing-v8', OLD_FRAME_KEYS=['favorite-nte-framing-v7','favorite-nte-framing-v6','favorite-nte-framing-v5','favorite-nte-framing-v4'], LANG_KEY='favorite-nte-language';
+  let language=localStorage.getItem(LANG_KEY)==='ja'?'ja':'en';
+  const t=()=>TEXT[language], attrName=id=>t().attrs[id]||id, charName=name=>t().names[name]||name, keyOf=c=>c.key||c.name;
+  const selected=Object.fromEntries(ATTRIBUTES.map(a=>[a.id,null]));
+  const FREE_STORE_KEY='favorite-nte-free-v1';
+  const freeSelected=Array(6).fill(null);
+  let mode='attribute';
+  try { const savedFree=JSON.parse(localStorage.getItem(FREE_STORE_KEY)||'[]'); if(Array.isArray(savedFree))for(let i=0;i<6;i++)if(CHARACTERS.some(c=>keyOf(c)===savedFree[i]))freeSelected[i]=savedFree[i]; } catch{}
+  const defaults=Object.fromEntries(CHARACTERS.map(c=>[keyOf(c),{x:0,y:0,zoom:c.key==='zero-female'||c.key==='eri'||c.key==='nisha'?1.5:1}]));
+  const frames={...defaults};
+  try { const currentFrames=localStorage.getItem(FRAME_KEY),saved=JSON.parse(currentFrames||OLD_FRAME_KEYS.map(k=>localStorage.getItem(k)).find(Boolean)||'{}'); for(const c of CHARACTERS){const legacy=c.key==='zero-female'?(saved['Zero (Female)']||saved.Zero):c.key==='zero-male'?saved['Zero (Male)']:saved[c.name],old=saved[keyOf(c)]||legacy;if(old)frames[keyOf(c)]={...frames[keyOf(c)],...old};if(c.key==='zero-male')frames[keyOf(c)].zoom=1;if(!currentFrames&&(c.key==='eri'||c.key==='nisha'))frames[keyOf(c)].zoom=defaults[keyOf(c)].zoom;} } catch{}
+  const zoomAnchors=Object.fromEntries(Object.entries(frames).map(([name,frame])=>[name,frame.zoom]));
+  const zoomSliderPositions=Object.fromEntries(Object.keys(frames).map(name=>[name,1.5]));
+  function readSaved(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch{return{}}}
+  const params=new URLSearchParams(location.hash.slice(1)), oldSaved=readSaved();
+  for(const a of ATTRIBUTES){let name=params.get(a.id)||oldSaved[a.id];if(a.id==='Cosmos'&&name==='Zero')name='zero-female';if(name==='Zero (Male)')name='zero-male';if(name==='Zero (Female)')name='zero-female';const c=CHARACTERS.find(v=>(keyOf(v)===name||v.name===name)&&v.element===a.id);if(c)selected[a.id]=keyOf(c);}
+  let activeAttribute='Cosmos',frameTarget=Object.values(selected).find(Boolean)||null,toastTimer;
+  const slots=document.querySelector('#selectedSlots'),grid=document.querySelector('#catalogGrid'),filters=document.querySelector('#filters'),search=document.querySelector('#searchInput'),count=document.querySelector('#selectionCount'),empty=document.querySelector('#emptyState'),toastEl=document.querySelector('#toast'),downloadButton=document.querySelector('#downloadButton'),framingPanel=document.querySelector('#framingPanel'),modeTabs=document.querySelector('#modeTabs'),framingTitle=document.querySelector('#framingTitle'),xSlider=document.querySelector('#xSlider'),ySlider=document.querySelector('#ySlider'),zoomSlider=document.querySelector('#zoomSlider');
+  const attrInfo=id=>ATTRIBUTES.find(a=>a.id===id),getChar=name=>CHARACTERS.find(c=>keyOf(c)===name||c.name===name),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function persist(){try{localStorage.setItem(STORE_KEY,JSON.stringify(selected));localStorage.setItem(FREE_STORE_KEY,JSON.stringify(freeSelected));localStorage.setItem(FRAME_KEY,JSON.stringify(frames));}catch{} const p=new URLSearchParams();for(const a of ATTRIBUTES)if(selected[a.id])p.set(a.id,selected[a.id]);try{history.replaceState(null,'',p.size?location.pathname+location.search+'#'+p:location.pathname+location.search)}catch{}}
+  function renderModeTabs(){document.querySelector('[data-mode="attribute"]').textContent=t().modeAttribute;document.querySelector('[data-mode="free"]').textContent=t().modeFree;document.querySelectorAll('[data-mode]').forEach(b=>{const active=b.dataset.mode===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});filters.hidden=mode==='free';}
+  function renderStatic(){document.documentElement.lang=language==='ja'?'ja':'en';document.title=t().title;document.querySelector('meta[name="description"]').content=t().description;document.querySelector('.hero h1').textContent=t().title;downloadButton.innerHTML='<span aria-hidden="true">↓</span> '+t().download;document.querySelector('.selection-panel').setAttribute('aria-label',t().selected);filters.setAttribute('aria-label',t().filter);framingPanel.setAttribute('aria-label',t().framing);document.querySelector('#xLabel').textContent=t().left;document.querySelector('#yLabel').textContent=t().up;document.querySelector('#zoomLabel').textContent=t().zoom;document.querySelector('#resetFrame').textContent=t().reset;document.querySelector('.catalog').setAttribute('aria-label',t().catalog);search.placeholder=t().search;empty.textContent=t().none;document.querySelector('.footer').textContent=t().unofficial;document.querySelectorAll('[data-language]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.language===language)));renderModeTabs();renderFilters();renderSlots();renderFraming();renderGrid();}
+  function update(){renderSlots();renderFraming();renderGrid();persist();}
+  function selectedFrameCharacters(){return (mode==='free'?freeSelected:ATTRIBUTES.map(a=>selected[a.id])).map(getChar).filter(Boolean);}
+  function renderFraming(){const active=selectedFrameCharacters();framingPanel.hidden=!active.length;if(!active.length)return;const keys=active.map(keyOf);if(!keys.includes(frameTarget))frameTarget=keys[0];const c=getChar(frameTarget);framingTitle.textContent=t().framing+' · '+charName(c.name);const f=frames[keyOf(c)];xSlider.value=f.x;ySlider.value=f.y;zoomSlider.value=zoomSliderPositions[keyOf(c)]??1.5;document.querySelector('#xValue').textContent=f.x;document.querySelector('#yValue').textContent=f.y;renderSlots();}
+  function renderSlots(){const free=mode==='free';const entries=free?freeSelected.map((key,i)=>({i,key,c:getChar(key),a:getChar(key)?attrInfo(getChar(key).element):{id:i,color:'#555862',icon:null}})):ATTRIBUTES.map((a,i)=>({i,key:a.id,c:getChar(selected[a.id]),a}));slots.innerHTML=entries.map(({i,c,a})=>{const f=c?frames[keyOf(c)]:{x:0,y:0,zoom:1},position='transform:translate('+f.x*.06+'%,'+f.y*.04+'%) scale('+f.zoom+')',slotId=free?i:a.id,slotLabel=c?t().adjustCharacter+' · '+charName(c.name):t().chooseCharacter,badge=a.icon?'<span class="attribute-badge"><img src="'+a.icon+'" alt=""></span>':'',art=c?'<span class="slot-art"><img src="'+esc(c.artwork||c.portrait)+'" alt="" style="'+position+'" loading="lazy"></span>':'<span class="slot-empty-art"></span>',remove=c?'<button type="button" class="remove-slot" data-remove-slot="'+slotId+'" aria-label="'+t().removeCharacter+'">×</button>':'';return '<article class="selected-slot '+(c?'has-character':'')+'" style="--attr-color:'+a.color+'"><button type="button" class="slot-pick" data-slot="'+slotId+'" aria-label="'+esc(slotLabel)+'"><span class="slot-number">0'+(i+1)+'</span>'+art+badge+(c?'<span class="slot-name">'+esc(charName(c.name))+'</span>':'')+'</button>'+remove+'</article>';}).join('');const chosen=free?freeSelected.filter(Boolean).length:ATTRIBUTES.filter(a=>selected[a.id]).length;count.textContent=t().count(chosen);}
+  function renderFilters(){filters.innerHTML=ATTRIBUTES.map(a=>`<button type="button" class="filter-chip ${activeAttribute===a.id?'active':''}" data-filter="${a.id}" style="--attr-color:${a.color}" aria-pressed="${activeAttribute===a.id}"><img src="${a.icon}" alt=""><span>${attrName(a.id)}</span></button>`).join('');}
+  function renderGrid(){const q=search.value.trim().toLocaleLowerCase(),free=mode==='free';const shown=CHARACTERS.filter(c=>(free||!activeAttribute||c.element===activeAttribute)&&(!q||c.name.toLocaleLowerCase().includes(q)||charName(c.name).toLocaleLowerCase().includes(q)));grid.innerHTML=shown.map(c=>{const a=attrInfo(c.element),key=keyOf(c),selectedCount=free?freeSelected.filter(value=>value===key).length:(selected[c.element]===key?1:0),chosen=selectedCount>0,check=free&&selectedCount>1?selectedCount:'\u2713';return '<button type="button" class="character-card '+(chosen?'selected':'')+'" data-character="'+esc(key)+'" style="--attr-color:'+a.color+'" aria-pressed="'+chosen+'" title="'+esc(charName(c.name))+' · '+attrName(c.element)+'"><span class="check">'+check+'</span><span class="character-thumb"><img src="'+esc(c.portrait)+'" alt="" loading="lazy"></span><span class="char-name">'+esc(charName(c.name))+'</span><span class="char-element"><img src="'+a.icon+'" alt="">'+attrName(c.element)+'</span></button>';}).join('');empty.hidden=shown.length>0;}
+  function selectionEntries(){if(mode==='attribute')return ATTRIBUTES.map(a=>({a,c:getChar(selected[a.id])}));return freeSelected.map(key=>{const c=getChar(key);return{a:c?attrInfo(c.element):{id:null,color:'#555862',icon:null},c};});}
+  function toast(message,duration=2400){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),duration)}
+  function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error(`Image unavailable: ${src}`));img.src=src})}
+  function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+  function drawCharacter(ctx,img,x,y,w,h,frame){const maxHeight=h*.76,scale=maxHeight/img.height*frame.zoom,dw=img.width*scale,dh=img.height*scale,dx=x+(w-dw)/2+frame.x/100*w*.10,dy=y+210+frame.y/100*h*.05;ctx.drawImage(img,dx,dy,dw,dh)}
+  async function downloadPng(){downloadButton.disabled=true;downloadButton.classList.add('busy');const label=downloadButton.innerHTML;downloadButton.textContent=t().preparing;try{await Promise.all(document.fonts?[document.fonts.ready]:[]);const loaded=await Promise.all(selectionEntries().map(async({a,c})=>{const[icon,character]=await Promise.all([a.icon?loadImage(a.icon):Promise.resolve(null),c?loadImage(c.artwork||c.portrait):Promise.resolve(null)]);return{a,c,icon,character}}));const canvas=document.createElement('canvas');canvas.width=1920;canvas.height=1080;const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas is unavailable');ctx.fillStyle='#121317';ctx.fillRect(0,0,1920,1080);const margin=20,gap=12,y=20,h=1040,w=(1920-margin*2-gap*5)/6;for(let i=0;i<loaded.length;i++){const{a,c,icon,character}=loaded[i],x=margin+i*(w+gap),frame=c?frames[keyOf(c)]:{x:0,y:0,zoom:1};ctx.save();roundedRect(ctx,x,y,w,h,29);ctx.clip();const base=ctx.createLinearGradient(x,y,x+w*.35,y+h);base.addColorStop(0,a.color);base.addColorStop(.52,`${a.color}b0`);base.addColorStop(1,'#282731');ctx.fillStyle=base;ctx.fillRect(x,y,w,h);ctx.save();ctx.strokeStyle='#ffffff23';ctx.lineWidth=1;for(let k=-h;k<w+h;k+=30){ctx.beginPath();ctx.moveTo(x+k,y);ctx.lineTo(x+k+h,y+h);ctx.stroke()}ctx.restore();const vignette=ctx.createRadialGradient(x+w/2,y+h*.45,w*.12,x+w/2,y+h*.48,h*.63);vignette.addColorStop(0,'rgba(10,11,16,0)');vignette.addColorStop(.7,'rgba(9,10,15,.08)');vignette.addColorStop(1,'rgba(7,8,13,.67)');ctx.fillStyle=vignette;ctx.fillRect(x,y,w,h);if(character)drawCharacter(ctx,character,x,y,w,h,frame);const cx=x+w/2,iconY=y+104,radius=58;ctx.beginPath();ctx.arc(cx,iconY,radius+3,0,Math.PI*2);ctx.fillStyle=a.color;ctx.fill();ctx.beginPath();ctx.arc(cx,iconY,radius,0,Math.PI*2);ctx.fillStyle='#12131b';ctx.fill();if(icon)ctx.drawImage(icon,cx-43,iconY-43,86,86);if(c){ctx.font='700 28px Manrope, Arial, sans-serif';ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.shadowColor='#000';ctx.shadowBlur=12;ctx.fillText(charName(c.name),cx,y+h-28);ctx.shadowBlur=0}ctx.restore()}const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(value=>value?resolve(value):reject(new Error('Browser returned an empty PNG')),'image/png')}catch(error){reject(error)}});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='favorite-nte-1920x1080.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(t().downloaded)}catch(err){console.error('PNG export failed:',err);const localFile=location.protocol==='file:';const security=err?.name==='SecurityError'||/taint|origin|security/i.test(err?.message||'');const detail=localFile&&(security||err?.name==='SecurityError')?t().localFileError:`${t().failed} (${err?.message||err?.name||'unknown error'})`;toast(detail,9000)}finally{downloadButton.disabled=false;downloadButton.classList.remove('busy');downloadButton.innerHTML=label}}
+  document.querySelector('.language-switch').addEventListener('click',e=>{const b=e.target.closest('[data-language]');if(!b||language===b.dataset.language)return;language=b.dataset.language;try{localStorage.setItem(LANG_KEY,language)}catch{}renderStatic()});
+    modeTabs.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b||mode===b.dataset.mode)return;mode=b.dataset.mode;search.value='';renderModeTabs();renderSlots();renderFraming();renderGrid()});
+  filters.addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;activeAttribute=activeAttribute===b.dataset.filter?null:b.dataset.filter;renderFilters();renderGrid()});
+  grid.addEventListener('click',e=>{const b=e.target.closest('[data-character]');if(!b)return;const c=getChar(b.dataset.character);frameTarget=keyOf(c);if(mode==='attribute'){selected[c.element]=keyOf(c);}else{const open=freeSelected.indexOf(null);if(open<0){toast(t().fullSelection);return;}freeSelected[open]=keyOf(c);}update();});
+  slots.addEventListener('click',e=>{const remove=e.target.closest('[data-remove-slot]');if(remove){if(mode==='free')freeSelected[Number(remove.dataset.removeSlot)]=null;else selected[remove.dataset.removeSlot]=null;update();return;}const b=e.target.closest('[data-slot]');if(!b)return;search.value='';if(mode==='attribute'){activeAttribute=b.dataset.slot;const c=getChar(selected[activeAttribute]);if(c)frameTarget=keyOf(c);renderFilters();}else{const c=getChar(freeSelected[Number(b.dataset.slot)]);if(c)frameTarget=keyOf(c);}renderSlots();renderFraming();renderGrid();document.querySelector('.catalog').scrollIntoView({behavior:'smooth',block:'start'});});
+  search.addEventListener('input',renderGrid);downloadButton.addEventListener('click',downloadPng);
+  const changeFrame=()=>{const name=frameTarget,position=Number(zoomSlider.value),anchor=zoomAnchors[name]??defaults[name].zoom,mid=1.5,min=.5,max=2;zoomSliderPositions[name]=position;const zoom=position<mid?anchor-(anchor-min)*(mid-position)/(mid-1):anchor+(max-anchor)*(position-mid)/(2-mid);frames[name]={x:Number(xSlider.value),y:Number(ySlider.value),zoom};document.querySelector('#xValue').textContent=frames[name].x;document.querySelector('#yValue').textContent=frames[name].y;renderSlots();persist()};
+  xSlider.addEventListener('input',changeFrame);ySlider.addEventListener('input',changeFrame);zoomSlider.addEventListener('input',changeFrame);document.querySelector('#resetFrame').addEventListener('click',()=>{const c=getChar(frameTarget);frames[keyOf(c)]={...defaults[keyOf(c)]};zoomAnchors[keyOf(c)]=defaults[keyOf(c)].zoom;zoomSliderPositions[keyOf(c)]=1.5;renderFraming();persist()});
+  renderStatic();persist();
 })();
+
