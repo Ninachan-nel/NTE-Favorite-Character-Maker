@@ -1,5 +1,5 @@
 ﻿(() => {
-  const APP_VERSION='v1.0.3';
+  const APP_VERSION='v1.0.4';
   const ATTRIBUTES = [
     { id: 'Cosmos', color: '#c9d9e8' }, { id: 'Anima', color: '#55d99e' },
     { id: 'Incantation', color: '#ff4d68' }, { id: 'Chaos', color: '#9d7aff' },
