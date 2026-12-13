@@ -1,5 +1,5 @@
 (() => {
-  const APP_VERSION='v1.2.0';
+  const APP_VERSION='v1.2.1';
   const ATTRIBUTES = [
     { id: 'Cosmos', color: '#c9d9e8', cardColor: '#8192a5' }, { id: 'Anima', color: '#55d99e', cardColor: '#397b67' },
     { id: 'Incantation', color: '#ff4d68', cardColor: '#984556' }, { id: 'Chaos', color: '#9d7aff', cardColor: '#685991' },
@@ -21,7 +21,7 @@
   try { const savedFree=JSON.parse(localStorage.getItem(FREE_STORE_KEY)||'[]'); if(Array.isArray(savedFree))for(let i=0;i<6;i++)if(CHARACTERS.some(c=>keyOf(c)===savedFree[i]))freeSelected[i]=savedFree[i]; } catch{}
   const defaults=Object.fromEntries(CHARACTERS.map(c=>[keyOf(c),{x:0,y:0,zoom:c.key==='zero-female'||c.key==='eri'?1.5:1}]));
   const frames={...defaults};
-  const characterAdjustments={Haniel:{x:-9},"zero-female":{zoom:1.08,y:-2},Nanally:{y:2},Baicang:{y:-2},Nisha:{zoom:1.25,y:1},Hathor:{x:-14,zoom:.82},Daffodill:{y:-2.5}};
+  const characterAdjustments={Haniel:{x:-9},"zero-female":{zoom:1.08,y:-2},Nanally:{y:2},Baicang:{y:-2},Nisha:{zoom:1.25,y:1},Hathor:{x:-16},Daffodill:{y:-2.5}};
   try { const currentFrames=localStorage.getItem(FRAME_KEY),saved=JSON.parse(currentFrames||OLD_FRAME_KEYS.map(k=>localStorage.getItem(k)).find(Boolean)||'{}'); for(const c of CHARACTERS){const legacy=c.key==='zero-female'?(saved['Zero (Female)']||saved.Zero):c.key==='zero-male'?saved['Zero (Male)']:saved[c.name],old=saved[keyOf(c)]||legacy;if(old)frames[keyOf(c)]={...frames[keyOf(c)],...old};if(c.key==='zero-male'||c.key==='nisha')frames[keyOf(c)].zoom=1;if(!currentFrames&&(c.key==='eri'||c.key==='nisha'))frames[keyOf(c)].zoom=defaults[keyOf(c)].zoom;} } catch{}
   function readSaved(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'{}')}catch{return{}}}
   const params=new URLSearchParams(location.hash.slice(1)), oldSaved=readSaved();
