@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111216">
   <meta name="description" content="Choose your favorite NTE character for each attribute and download a 1920 × 1080 PNG.">
   <title>NTE Favorite Character Maker</title>
-  <link rel="stylesheet" href="style.css?v=20261212-34">
+  <link rel="stylesheet" href="style.css?v=20261213-38">
 </head>
 <body>
   <main class="page-shell">
@@ -24,25 +24,16 @@
       <div class="selected-slots" id="selectedSlots"></div>
       <div class="selection-foot"><span id="selectionCount">0 / 6 selected</span><span>PNG · 1920 × 1080</span></div>
     </section>
-    <section class="framing-panel" id="framingPanel" aria-label="Adjust character framing" hidden>
-      <div class="framing-heading"><span id="framingTitle">Adjust framing</span></div>
-      <div class="sliders">
-        <label class="slider-control"><span><span id="xLabel">Left / right</span> <output id="xValue">0</output></span><input id="xSlider" type="range" min="-100" max="100" value="0"></label>
-        <label class="slider-control"><span><span id="yLabel">Up / down</span> <output id="yValue">0</output></span><input id="ySlider" type="range" min="-100" max="100" value="0"></label>
-        <label class="slider-control"><span><span id="zoomLabel">Zoom</span></span><input id="zoomSlider" type="range" min="1" max="2" value="1.5" step="0.01"></label>
-        <button id="resetFrame" class="reset-frame" type="button">Reset</button>
-      </div>
-    </section>
     <section class="catalog" aria-label="Character selection">
       <div class="catalog-tools"><div class="filters" id="filters" aria-label="Filter by attribute"></div><label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search characters" autocomplete="off"></label></div>
       <div class="catalog-grid" id="catalogGrid"></div>
       <div class="empty-state" id="emptyState" hidden>No characters found</div>
     </section>
-    <footer class="footer"><span class="footer-copy">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</span><span class="app-version">v1.0.4</span></footer>
+    <footer class="footer"><span class="footer-copy">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</span><span class="app-version">v1.0.6</span></footer>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="characters.js?v=20261213-36"></script>
-  <script src="app.js?v=20261213-36"></script>
+  <script src="characters.js?v=20261213-38"></script>
+  <script src="app.js?v=20261213-38"></script>
 </body>
 </html>
 
