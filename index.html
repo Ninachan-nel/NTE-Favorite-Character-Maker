@@ -6,9 +6,16 @@
   <meta name="theme-color" content="#111216">
   <meta name="description" content="Choose your favorite NTE character for each attribute and download a 1920 × 1080 PNG.">
   <title>NTE Favorite Character Maker</title>
-  <link rel="stylesheet" href="style.css?v=20261213-87">
+  <link rel="stylesheet" href="style.css?v=20261214-89">
 </head>
 <body>
+  <aside class="x-browser-notice" id="xBrowserNotice" hidden role="status" aria-labelledby="xBrowserNoticeTitle">
+    <div class="x-browser-notice-copy">
+      <strong id="xBrowserNoticeTitle">PNG保存の案内</strong>
+      <p id="xBrowserNoticeMessage">Xアプリ内ブラウザではPNGを保存できない場合があります。Xのメニューから「ブラウザで開く」を選び、SafariやChromeで保存してください。</p>
+    </div>
+    <button type="button" id="xBrowserNoticeClose" aria-label="閉じる">×</button>
+  </aside>
   <main class="page-shell">
     <header class="topbar">
       <div class="language-switch" role="group" aria-label="Language">
@@ -29,7 +36,7 @@
       <div class="catalog-grid" id="catalogGrid"></div>
       <div class="empty-state" id="emptyState" hidden>No characters found</div>
     </section>
-    <footer class="footer"><span class="footer-copy">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</span><span class="app-version">v1.2.34</span></footer>
+    <footer class="footer"><span class="footer-copy">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</span><span class="app-version">v1.2.36</span></footer>
   </main>
   <div class="save-dialog" id="saveDialog" hidden role="dialog" aria-modal="true" aria-labelledby="saveDialogTitle">
     <section class="save-dialog-panel">
@@ -41,8 +48,8 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="characters.js?v=20261213-87"></script>
-  <script src="app.js?v=20261213-87"></script>
+  <script src="characters.js?v=20261214-89"></script>
+  <script src="app.js?v=20261214-89"></script>
 </body>
 </html>
 
