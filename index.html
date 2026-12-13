@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#111216">
   <meta name="description" content="Choose your favorite NTE character for each attribute and download a 1920 × 1080 PNG.">
   <title>NTE Favorite Character Maker</title>
-  <link rel="stylesheet" href="style.css?v=20261214-89">
+  <link rel="stylesheet" href="style.css?v=20261214-90">
 </head>
 <body>
   <aside class="x-browser-notice" id="xBrowserNotice" hidden role="status" aria-labelledby="xBrowserNoticeTitle">
     <div class="x-browser-notice-copy">
       <strong id="xBrowserNoticeTitle">PNG保存の案内</strong>
-      <p id="xBrowserNoticeMessage">Xアプリ内ブラウザではPNGを保存できない場合があります。Xのメニューから「ブラウザで開く」を選び、SafariやChromeで保存してください。</p>
+      <p id="xBrowserNoticeMessage">Xアプリ内ブラウザでは保存できません。保存するには、ChromeやSafariなど外部ブラウザでこのページを開いてください。</p>
     </div>
     <button type="button" id="xBrowserNoticeClose" aria-label="閉じる">×</button>
   </aside>
@@ -36,20 +36,11 @@
       <div class="catalog-grid" id="catalogGrid"></div>
       <div class="empty-state" id="emptyState" hidden>No characters found</div>
     </section>
-    <footer class="footer"><span class="footer-copy">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</span><span class="app-version">v1.2.36</span></footer>
+    <footer class="footer"><span class="footer-copy">Unofficial fan-made project. Not affiliated with Perfect World Games or Hotta Studio.</span><span class="app-version">v1.2.37</span></footer>
   </main>
-  <div class="save-dialog" id="saveDialog" hidden role="dialog" aria-modal="true" aria-labelledby="saveDialogTitle">
-    <section class="save-dialog-panel">
-      <button class="save-dialog-close" id="closeSaveDialog" type="button" aria-label="Close">×</button>
-      <h2 id="saveDialogTitle">PNG is ready</h2>
-      <p id="saveDialogHelp">Use Share or save the image from the preview.</p>
-      <img class="save-dialog-preview" id="savePreview" alt="Generated PNG preview">
-      <div class="save-dialog-actions"><button class="share-png-button" id="sharePngButton" type="button" hidden>Share / Save</button><a class="open-png-link" id="openPngLink" href="#" target="_blank" rel="noopener">Open image</a><a class="save-png-link" id="savePngLink" href="#" download>Download PNG</a></div>
-    </section>
-  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="characters.js?v=20261214-89"></script>
-  <script src="app.js?v=20261214-89"></script>
+  <script src="characters.js?v=20261214-90"></script>
+  <script src="app.js?v=20261214-90"></script>
 </body>
 </html>
 
